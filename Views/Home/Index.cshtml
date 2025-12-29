@@ -1,0 +1,130 @@
+﻿@{
+    ViewData["Title"] = "Hediye Bulucu";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card p-4 shadow-lg border-0" id="mainCard">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold display-6" style="
+                    background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad0c4, #a18cd1, #fbc2eb);
+                    background-size: 400% 400%;
+                    animation: gradientBG 15s ease infinite;
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                    color: transparent;">
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Yapay Zeka Asistanı
+                    </h2>
+                    <p class="text-muted mt-2 mx-auto w-75" style="font-size: 1.1rem; font-weight: 300;">
+                        Kişilik özelliklerini analiz edip nokta atışı öneriler sunalım.
+                    </p>
+                </div>
+
+                <form action="/Home/Oneriler" method="POST" id="hediyeFormu">
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label fw-semibold">Cinsiyet</label>
+                            <select class="form-select" name="cinsiyet">
+                                <option>Kadın</option>
+                                <option>Erkek</option>
+                            </select>
+                        </div>
+                        <div class="col">
+                            <label class="form-label fw-semibold">Yaş</label>
+                            <input type="number" class="form-control" name="yas" placeholder="Örn: 24" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Burcu Nedir?</label>
+                        <select class="form-select" name="burc">
+                            <option value="Boga">Boğa (Yemek & Konfor)</option>
+                            <option value="Koc">Koç (Hareket & Hız)</option>
+                            <option value="Ikizler">İkizler (İletişim & Kitap)</option>
+                            <option value="Yengec">Yengeç (Ev & Duygusallık)</option>
+                            <option value="Aslan">Aslan (Lüks & Dikkat)</option>
+                            <option value="Basak">Başak (Düzen & Sağlık)</option>
+                            <option value="Terazi">Terazi (Estetik & Sanat)</option>
+                            <option value="Akrep">Akrep (Gizem & Tutku)</option>
+                            <option value="Yay">Yay (Seyahat & Özgürlük)</option>
+                            <option value="Oglak">Oğlak (İş & Disiplin)</option>
+                            <option value="Kova">Kova (Teknoloji & Orijinallik)</option>
+                            <option value="Balik">Balık (Hayal & Romantizm)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">En Belirgin Hobisi</label>
+                        <select class="form-select" name="hobi">
+                            <option value="Teknoloji">Teknoloji & Gadget</option>
+                            <option value="Spor">Spor & Fitness</option>
+                            <option value="Yemek">Mutfak & Gurme</option>
+                            <option value="Sanat">Resim & Müzik</option>
+                            <option value="Oyun">Oyun & Gaming</option>
+                            <option value="Seyahat">Seyahat & Kamp</option>
+                            <option value="Moda">Moda & Giyim</option>
+                            <option value="Kitap">Kitap & Edebiyat</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tuttuğu Takım</label>
+                        <select class="form-select" name="takim">
+                            <option value="TakimTutmaz">Takım Tutmuyor</option>
+                            <option value="GS">Galatasaray</option>
+                            <option value="FB">Fenerbahçe</option>
+                            <option value="BJK">Beşiktaş</option>
+                            <option value="TS">Trabzonspor</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Kişiyi Biraz Anlat (İsteğe Bağlı)</label>
+                        <textarea class="form-control border-secondary" name="kisiselNot" rows="3" placeholder="Örn: Çok titizdir, Harry Potter hayranıdır..."></textarea>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-4 p-3 border rounded bg-light">
+                        <label class="form-check-label fw-bold m-0" for="trendSwitch">🔥 Trend Modu</label>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="trendSwitch" name="trendModu" value="true" checked>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-custom w-100 py-3 fw-bold shadow-sm">
+                        Sihirli Önerileri Göster <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const form = document.getElementById('hediyeFormu');
+            const loader = document.getElementById('ai-loader-overlay');
+
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault(); // Hemen gitme!
+
+                    if (form.checkValidity()) {
+                        if (loader) {
+                            loader.style.display = 'flex'; // Animasyonu aç
+                        }
+                        
+                        // 3 saniye animasyonu izlet, sonra formu gönder
+                        setTimeout(function() {
+                            form.submit();
+                        }, 3000);
+                    } else {
+                        form.reportValidity();
+                    }
+                });
+            }
+        });
+    </script>
+}

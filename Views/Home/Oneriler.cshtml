@@ -1,0 +1,189 @@
+@using GiftWise.Controllers 
+@model List<HediyeOneri>
+
+@{
+    ViewData["Title"] = "Öneriler";
+}
+
+@if (ViewBag.Hata != null)
+{
+    <div class="alert alert-danger text-center shadow-sm p-4 m-4">
+        <h3>💥 Hata Oluştu!</h3>
+        <p class="fs-5">@ViewBag.Hata</p>
+    </div>
+}
+<div class="container mt-5 mb-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">İşte Sihirli Öneriler! 🎁</h1>
+        <p class="lead text-muted">Yapay zeka senin için seçti.</p>
+    </div>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="row">
+        @foreach (var oneri in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0 hover-effect">
+                    <div class="card-header bg-white border-0 pt-4 text-center">
+                         <div class="bg-light text-primary rounded-circle d-inline-flex justify-content-center align-items-center" style="width:70px; height:70px;">
+                            <i class="fa-solid fa-gift fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="card-body text-center">
+                        <h5 class="card-title fw-bold text-dark">@oneri.UrunAdi</h5>
+                        <p class="badge bg-success bg-opacity-10 text-success fs-6">@oneri.Fiyat</p>
+                        <hr class="my-3 w-50 mx-auto" style="opacity:0.1">
+                        <p class="card-text text-secondary small">@oneri.Aciklama</p>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-4 px-4">
+                        <div class="d-grid gap-2">
+                            <button onclick="modalAc('@oneri.UrunAdi')" class="btn btn-outline-info fw-bold btn-sm">
+                                <i class="fa-solid fa-pen-fancy"></i> Hediye Notu Yazdır
+                            </button>
+
+                            <a href="https://www.trendyol.com/sr?q=@oneri.UrunAdi" target="_blank" class="btn btn-warning text-white fw-bold btn-sm">
+                                <i class="fa-solid fa-bag-shopping"></i> Trendyol'da Gör
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        </div>
+    }
+    
+    <div class="text-center mt-5">
+        <a href="/Home/Index" class="btn btn-secondary rounded-pill px-4">Yeni Arama Yap</a>
+    </div>
+</div>
+
+<div class="modal fade" id="noteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white border-0">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-wand-magic-sparkles"></i> Not Sihirbazı</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body p-4">
+        
+        <div id="stepInput">
+            <p class="text-center text-muted">Seçilen hediye için nasıl bir not yazalım?</p>
+            <div class="mb-3">
+                <input type="text" id="notTonuInput" class="form-control form-control-lg text-center" placeholder="Örn: Komik, Romantik, Şiirsel...">
+            </div>
+            <div class="d-grid">
+                <button onclick="notuUret()" class="btn btn-primary rounded-pill fw-bold">
+                    <i class="fa-solid fa-bolt"></i> Sihirli Notu Yaz
+                </button>
+            </div>
+        </div>
+
+        <div id="stepLoading" class="text-center" style="display:none;">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-3 text-muted fw-bold">Yapay zeka kelimeleri seçiyor... ✍️</p>
+        </div>
+
+        <div id="stepResult" style="display:none;">
+            <p class="text-muted text-center small">İşte senin için hazırlanan not:</p>
+            <div class="p-3 bg-light rounded border border-warning position-relative">
+                <i class="fa-solid fa-quote-left text-warning opacity-50 position-absolute start-0 top-0 m-2"></i>
+                <p id="finalText" class="lead fst-italic text-dark text-center mb-0 mt-2" style="font-family: 'Georgia', serif;"></p>
+                <i class="fa-solid fa-quote-right text-warning opacity-50 position-absolute end-0 bottom-0 m-2"></i>
+            </div>
+            
+            <div class="d-grid gap-2 mt-3">
+                <button onclick="panoyaKopyala()" class="btn btn-success rounded-pill"><i class="fa-regular fa-copy"></i> Kopyala</button>
+                <button onclick="basaDon()" class="btn btn-outline-secondary btn-sm rounded-pill">Başka Tarzda Yaz</button>
+            </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+    body {
+        /* Ana sayfadaki aynı pastel arka plan */
+        background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad0c4, #a18cd1, #fbc2eb);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        font-family: 'Poppins', sans-serif;
+    }
+    @@keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Kartların arkasını beyaz ve şeffaf yapalım ki okunsun */
+    .card {
+        background: rgba(255, 255, 255, 0.9) !important;
+        border: none;
+        border-radius: 20px;
+    }
+</style>
+
+<script>
+    var secilenUrun = ""; // Hangi ürüne tıkladığını hafızada tutmak için
+
+    // 1. Modalı Aç (Sadece Giriş Kısmını Göster)
+    function modalAc(urunAdi) {
+        secilenUrun = urunAdi;
+        
+        // Ekranları sıfırla
+        document.getElementById("stepInput").style.display = "block";
+        document.getElementById("stepLoading").style.display = "none";
+        document.getElementById("stepResult").style.display = "none";
+        document.getElementById("notTonuInput").value = ""; // Inputu temizle
+        
+        var myModal = new bootstrap.Modal(document.getElementById('noteModal'));
+        myModal.show();
+    }
+
+    // 2. "Notu Yaz" Butonuna Basınca
+    function notuUret() {
+        var notTonu = document.getElementById("notTonuInput").value;
+        
+        // Yükleniyor ekranına geç
+        document.getElementById("stepInput").style.display = "none";
+        document.getElementById("stepLoading").style.display = "block";
+
+        var formData = new FormData();
+        formData.append("urunAdi", secilenUrun);
+        formData.append("cinsiyet", "Arkadaş"); // Sabit (veya URL'den çekilebilir)
+        formData.append("hobi", "Genel"); 
+        formData.append("kisiselNot", "");
+        formData.append("notTonu", notTonu); // <-- YENİ EKLENEN KISIM
+
+        // Backend'e İstek At
+        fetch('/Home/NotYazdir', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Sonuç Ekranına Geç
+            document.getElementById("stepLoading").style.display = "none";
+            document.getElementById("stepResult").style.display = "block";
+            document.getElementById("finalText").innerText = data.mesaj;
+        })
+        .catch(error => {
+            alert("Hata: " + error);
+            basaDon();
+        });
+    }
+
+    function basaDon() {
+        document.getElementById("stepResult").style.display = "none";
+        document.getElementById("stepInput").style.display = "block";
+    }
+
+    function panoyaKopyala() {
+        var text = document.getElementById("finalText").innerText;
+        navigator.clipboard.writeText(text);
+        alert("Not kopyalandı! 📋");
+    }
+</script>

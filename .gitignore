@@ -1,0 +1,21 @@
+# --- GÜVENLİK (EN ÖNEMLİ KISIM) ---
+appsettings.json
+appsettings.Development.json
+*.key
+
+# --- Gereksiz Derleme Dosyaları ---
+bin/
+obj/
+
+# --- VS Code Ayarları ---
+.vscode/
+.idea/
+
+# --- İşletim Sistemi Dosyaları ---
+.DS_Store
+Thumbs.db
+
+# --- .NET Core Standartları ---
+*.user
+*.suo
+*.userprefs
